@@ -25,30 +25,117 @@ desenvolvimento de um servidor local de gerenciamento de vagas de estacionamento
 
 ##  Fachada:
 > foi utilizado para simplificar o Estacionamento na utilização das funcionalidades, deixando rituais/sequência de comandos prontos no Estacionamento Fachada para simplificar a utilização das funções nas camadas mais exteriores e perto do usuário . Nesse caso, criando um método único com toda a sequência de entrada de um carro no estacionamento.
+`//processo de saida de um carro no estacionamento
+    @Transactional
+    public void saiCarro(PisoEstacionamento piso, int vaga, Cartao cartao, String tipoPagamento){
+        try {
+            //verifica se tem vagas preenchidas
+            if(piso.ContaVagasDisponiveis() < piso.tamanhoEstacionamento()) {
+                Vaga[] verif = piso.getVagas();
+                if(verif[vaga].isVazia()) throw new IllegalStateException("Vaga está vazia");
+
+                //retorna valor a ser pago e realiza pagamento
+                RealizaPagamento(cartao.registrarSaida(),cartao,tipoPagamento);
+                atualizaCartao(cartao);
+                //verifica se foi pago se sim ele libera a vaga do carro
+                if(cartao.isPago())piso.LiberaVaga(vaga);
+                //salvar registro de banco de pagamento e utilização da vaga
+                Logger logger = Logger.getInstance();
+                logger.println("Carro saiu do estacionamento");
+                notificarObserver(piso);
+            }
+        }catch (Exception e){
+            System.out.println("Erro: "+ e);
+        }
+    }`
 
 ##  Observer:
 > foi utilizado para notificar a entrada e saída de carros nos pisos do Estacionamento e ter o controle do número de vagas, atualizando sempre a quantidade de vagas disponíveis em cada piso.
+`public class DisplayObserver implements Observer {
+    @Override
+    public void update(String nome, int vagas) {
+        System.out.println( nome + " Vagas Disponíveis : " + vagas );
+    }
+}`
 
 ##  Singleton: 
 > foi utilizado para fazer uma classe Logger que é usada no registro das ações do Estacionamento para estar no console da aplicação para melhor identificação de possíveis erros, assim reaproveitando o objeto, evitando desperdício de memória.
+`public class Logger {
+    private Logger() {} // proibir chamada new
+    private static Logger instance;
+
+    public static Logger getInstance() {
+        if (instance == null) {
+            instance = new Logger();
+        }
+        return instance;
+    }
+
+    public void println(String message) {
+        System.out.println(message);
+    }
+}`
 
 ##  Strategy:
 > foi utilizado para tornar o algoritmo,de forma de realizar o pagamento,  “aberto” para extensões de novos tipos de pagamentos,.
-
+`public class CartaoCrédito implements PagamentosStrategy{
+    static final  String tipo = "Crédito";
+    @Override
+    public void realizarPagamento(double valor) {
+        Logger logger = Logger.getInstance();
+        logger.println("Pagamento via cartão de crédito de R$" + valor);
+    }
+}`
 
 # Princípios de Projeto
 ##  Responsabilidade Única: 
 > foi utilizado para deixar o sistema mais coeso e não misturar as finalidades dos métodos, cada método tem apenas uma função.
+` public void definePagamento(Cartao cartao, String tipoPagamento){
+        cartao.setTipoPagamento(tipoPagamento);
+        if(tipoPagamento.equals("Pix"))cartao.setPagamentoStrategy(new Pix());
+        if(tipoPagamento.equals("Crédito"))cartao.setPagamentoStrategy(new CartaoCrédito());
+        if(tipoPagamento.equals("Débito")) cartao.setPagamentoStrategy(new CartaoDédito());
+
+    }
+
+    public void RealizaPagamento(double valor,Cartao cartao, String tipoPagamento){
+        //setar metodo de pagamento a preferencia do usuário
+        definePagamento(cartao, tipoPagamento);
+        //realiza o pagamento do cartao e seta cartao como pago
+        cartao.realizaPagamento(valor);
+    }`
 
 ##  Segregação de Interfaces:
 > foi utilizado para deixar o sistema mais coeso e não “engessar” classes que usam interfaces; todas as interfaces são simples, pequenas e coesas e as classes que as implementam podem cumprir sua função com suas particularidades.
+`public interface Observer {
+    public void update(String nome, int vagas);
+}`
 
 ##  Demeter: 
 > foi utilizado para evitar a quebra de encapsulamento e manter as informações ocultas; utilizado especialmente com responsabilidade, pois ainda restaram cadeias de chamadas que não podiam ser desfeitas, caso contrário alteraria o funcionamento do sistema.
+` @Override
+    public void notificarObserver( PisoEstacionamento pisos) {
+        for (Observer a: observers){
+            a.update(pisos.getNome(), pisos.ContaVagasDisponiveis());
+
+        }
+    }`
 
 ## Prefira Composição à Herança: 
 > foi utilizado para não correr risco de haver o uso impróprio de herança.
+`public class Estacionamento{
+    ArrayList<PisoEstacionamento> pisos;
 
+    public Estacionamento() {
+        EstacionamentoFachada estacionamentoFachada = new EstacionamentoFachada();
+        this.pisos = estacionamentoFachada.estacionamentoAbre(new ArrayList<>());
+    }
+
+    public ArrayList<PisoEstacionamento> getPisos() {
+        return pisos;
+    }
+
+}`
 
 # Framework
 
