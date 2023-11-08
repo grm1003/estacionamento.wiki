@@ -29,7 +29,9 @@ private HyundaiFabrica hyundai = new HyundaiFabrica();
 
 ##  Fachada:
 > foi utilizado para simplificar o Estacionamento na utilização das funcionalidades, deixando rituais/sequência de comandos prontos no Estacionamento Fachada para simplificar a utilização das funções nas camadas mais exteriores e perto do usuário . Nesse caso, criando um método único com toda a sequência de entrada de um carro no estacionamento.
-`//processo de saida de um carro no estacionamento
+```
+
+//processo de saida de um carro no estacionamento
     @Transactional
     public void saiCarro(PisoEstacionamento piso, int vaga, Cartao cartao, String tipoPagamento){
         try {
@@ -51,20 +53,28 @@ private HyundaiFabrica hyundai = new HyundaiFabrica();
         }catch (Exception e){
             System.out.println("Erro: "+ e);
         }
-    }`
+    }
+
+```
 
 ##  Observer:
 > foi utilizado para notificar a entrada e saída de carros nos pisos do Estacionamento e ter o controle do número de vagas, atualizando sempre a quantidade de vagas disponíveis em cada piso.
-`public class DisplayObserver implements Observer {
+```
+
+public class DisplayObserver implements Observer {
     @Override
     public void update(String nome, int vagas) {
         System.out.println( nome + " Vagas Disponíveis : " + vagas );
     }
-}`
+}
+
+```
 
 ##  Singleton: 
 > foi utilizado para fazer uma classe Logger que é usada no registro das ações do Estacionamento para estar no console da aplicação para melhor identificação de possíveis erros, assim reaproveitando o objeto, evitando desperdício de memória.
-`public class Logger {
+```
+
+public class Logger {
     private Logger() {} // proibir chamada new
     private static Logger instance;
 
@@ -78,23 +88,31 @@ private HyundaiFabrica hyundai = new HyundaiFabrica();
     public void println(String message) {
         System.out.println(message);
     }
-}`
+}
+
+```
 
 ##  Strategy:
 > foi utilizado para tornar o algoritmo,de forma de realizar o pagamento,  “aberto” para extensões de novos tipos de pagamentos,.
-`public class CartaoCrédito implements PagamentosStrategy{
+```
+
+public class CartaoCrédito implements PagamentosStrategy{
     static final  String tipo = "Crédito";
     @Override
     public void realizarPagamento(double valor) {
         Logger logger = Logger.getInstance();
         logger.println("Pagamento via cartão de crédito de R$" + valor);
     }
-}`
+}
+
+```
 
 # Princípios de Projeto
 ##  Responsabilidade Única: 
 > foi utilizado para deixar o sistema mais coeso e não misturar as finalidades dos métodos, cada método tem apenas uma função.
-` public void definePagamento(Cartao cartao, String tipoPagamento){
+```
+
+public void definePagamento(Cartao cartao, String tipoPagamento){
         cartao.setTipoPagamento(tipoPagamento);
         if(tipoPagamento.equals("Pix"))cartao.setPagamentoStrategy(new Pix());
         if(tipoPagamento.equals("Crédito"))cartao.setPagamentoStrategy(new CartaoCrédito());
@@ -107,27 +125,39 @@ private HyundaiFabrica hyundai = new HyundaiFabrica();
         definePagamento(cartao, tipoPagamento);
         //realiza o pagamento do cartao e seta cartao como pago
         cartao.realizaPagamento(valor);
-    }`
+    }
+
+```
 
 ##  Segregação de Interfaces:
 > foi utilizado para deixar o sistema mais coeso e não “engessar” classes que usam interfaces; todas as interfaces são simples, pequenas e coesas e as classes que as implementam podem cumprir sua função com suas particularidades.
-`public interface Observer {
+```
+
+public interface Observer {
     public void update(String nome, int vagas);
-}`
+}
+
+```
 
 ##  Demeter: 
 > foi utilizado para evitar a quebra de encapsulamento e manter as informações ocultas; utilizado especialmente com responsabilidade, pois ainda restaram cadeias de chamadas que não podiam ser desfeitas, caso contrário alteraria o funcionamento do sistema.
-` @Override
+```
+
+@Override
     public void notificarObserver( PisoEstacionamento pisos) {
         for (Observer a: observers){
             a.update(pisos.getNome(), pisos.ContaVagasDisponiveis());
 
         }
-    }`
+    }
+
+```
 
 ## Prefira Composição à Herança: 
 > foi utilizado para não correr risco de haver o uso impróprio de herança.
-`public class Estacionamento{
+```
+
+public class Estacionamento{
     ArrayList<PisoEstacionamento> pisos;
 
     public Estacionamento() {
@@ -139,20 +169,25 @@ private HyundaiFabrica hyundai = new HyundaiFabrica();
         return pisos;
     }
 
-}`
+}
+
+```
 
 # Framework
 
  O framework utilizado foi o framework Spring Boot, utilizado para facilitar o começo do desenvolvimento da aplicação, tendo uma criação de projeto mais fácil com a possibilidade da utilização de várias dependências que apoiam e suportar melhor o desenvolvimento do sistema e auxilia na conexão com o banco de dados, como a ideia era um estacionamento, para calcular o tempo que o carro ficaria no estacionamento houve a necessidade da aplicação subir um servidor para poder continuar rodando e guardando as vagas preenchidas e disponíveis, além de possibilidade de salvar a data de entrada e a depois a data de saída e após isso calcular o valor a ser pago pelo tempo. Depois de utilizar esse framework percebe que nas vantagens está a facilitação de desenvolvimento e injeção de dependências facilitadores e úteis, entre as desvantagens é que o framework possui uma sequência de padrões e estruturas muito bem definidas e para alguns projetos se torna muito complexo altera-la para o projeto ter a funcionalidade desejada, além da grande complexidade oculta, na qual em casos de alguns erros quando são internos no sistema, não conseguimos identificar muito bem o que causou, pois a complexidade está “escondida”.
-`@SpringBootApplication
+```
+
+@SpringBootApplication
 public class EstacionamentoApplication {
 
 	public static void main(String[] args) {
 		SpringApplication.run(EstacionamentoApplication.class, args);
 	}
 
-}`
+}
 
+```
 
 # Conclusão
 Foi mais difícil do que achávamos incorporar os padrões de projeto no nosso sistema, pois tivemos que criar novas funções para que eles tivessem alguma utilização no sistema pelo o que foi definido como nosso tema de sistema a ser feito. Os princípios de projeto foram mais fáceis de integrar que são implementados pelos Padrões de Projeto já. Tivemos um pouco de dificuldade com a conexão com o banco de dados pela estrutura robusta do Spring, foi demorado mas conseguimos fazer ela funcionar, além disso tivemos dificuldades em relação a algumas injeção de dependência do Spring, pois algumas notations só aceitam injeção de objetos com construtor sem parâmetros o que fomos descobrir após vários testes, além de dificuldade com as request que davam erro na desrealização do Json para objeto para poder ser utilizado no sistema, então alguns endpoints não estão 100%.
