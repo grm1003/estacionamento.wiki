@@ -6,7 +6,8 @@ desenvolvimento de um servidor local de gerenciamento de vagas de estacionamento
 # Padrões de Projeto
  ##  Fábrica:
 > foi utilizado para centralizar a criação dos carros, colocando possibilidades de várias marcas para criação, facilitando a criação de carros e colocando elas em uma classe com somente essa responsabilidade, tornando a classe mais eficiente e concisa.
-`
+```
+
 private HyundaiFabrica hyundai = new HyundaiFabrica();
 
     public Carro controiCarro(String placa, String modelo, String marca) {
@@ -23,7 +24,8 @@ private HyundaiFabrica hyundai = new HyundaiFabrica();
             }
         }
     }
-`
+
+```
 
 ##  Fachada:
 > foi utilizado para simplificar o Estacionamento na utilização das funcionalidades, deixando rituais/sequência de comandos prontos no Estacionamento Fachada para simplificar a utilização das funções nas camadas mais exteriores e perto do usuário . Nesse caso, criando um método único com toda a sequência de entrada de um carro no estacionamento.
