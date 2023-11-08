@@ -1,0 +1,1 @@
+É um sistema de estacionamento feito com Java Spring Boot e utilizando MongoDB Cloud, foi feito para a matéria Programação Orientada a Objeto 2 (POO2), nas páginas posteriores é mostrado os padrões de projeto e princípios do SOLID utilizado, junto com os contribuidores para realização do trabalho!
